@@ -7,7 +7,7 @@ const N=v=>typeof v=='number'?v:v===null?0:e(v)?v:typeof v=='boolean'?v?1:0:((m=
 const S=v=>typeof v=='string'?v:v===null?'':e(v)?v:typeof v=='boolean'?v?'TRUE':'FALSE':!v?'0':+v.toPrecision(15)+'';
 const B=v=>typeof v=='boolean'?v:e(v)?v:v===null?false:typeof v=='number'?v!==0:({TRUE:true,FALSE:false})[v.toUpperCase()]??E('#VALUE!');
 const K=v=>typeof v=='number'?0:typeof v=='string'?1:2;
-const z=(v,t)=>v==null?(typeof t=='number'?0:typeof t=='string'?'':false):v;
+const z=(v,t)=>v==null?(+t===t?0:''+t===t?'':false):v;
 const C=(a,b)=>{a=z(a,b);b=z(b,a);const x=K(a),y=K(b);if(x-y)return x<y?-1:1;if(x==1)a=a.toLowerCase(),b=b.toLowerCase();return a<b?-1:a>b?1:0};function p(s){
 const t=[...s.matchAll(/\s*(?:(\d+\.?\d*)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d?\d?(?::\$?[A-Z]\$?[1-9]\d?\d?)?)(?!\w)|([A-Za-z_]\w*)|(<>|<=|>=|[-+*/^&=<>%(),]))/g)];
 let i=0;
@@ -22,19 +22,19 @@ return cmp();}function wb(text){
 const M=new Map();
 for(const line of text.split('\n')){if(!line)continue;const[ref,s]=line.split('\t'),[c,r]=at(ref),x={c,r,ref};if(s[0]=='=')x.a=p(s.slice(1));else x.v=s[0]=="'"?s.slice(1):s=='TRUE'?true:s=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s;M.set(x.r*32+x.c,x);}
 const Fs=[...M.values()].filter(x=>x.a);
-const names=(n,S,G)=>{const k=n[0];if(k==1)S.push(n);else if(k==2)G.push(n);else if(k==6)for(const a of n[2])names(a,S,G);else n[2]&&names(n[2],S,G),n[3]&&names(n[3],S,G)};
+const names=(n,S,G)=>{const k=n[0];if(k>0&&k<3)(k==1?S:G).push(n);else if(k==6)for(const a of n[2])names(a,S,G);else n[2]&&names(n[2],S,G),n[3]&&names(n[3],S,G)};
 const deps=new Map();
 for(const f of Fs){const S=[],G=[];names(f.a,S,G);const out=new Set();for(const s of S){const g=M.get(s[2]*32+s[1]);g?.a&&out.add(g)}for(const q of G)for(const g of Fs)if(g.c>=q[1]&&g.c<=q[3]&&g.r>=q[2]&&g.r<=q[4])out.add(g);deps.set(f,out);}
 const reach=(f,t=f,s=new Set())=>{for(const y of deps.get(f))if(y==t||!s.has(y)&&s.add(y)&&reach(y,t,s))return 1;return 0};
 const circ=new Set(Fs.filter(f=>reach(f)));
-const g=(c,r)=>{const x=M.get(r*32+c);if(!x||!x.a)return x?x.v:null;if(circ.has(x))return E('#CIRC!');if(x.v==null&&(x.v=ev(x.a))===null)x.v=0;return x.v};
+const g=(c,r)=>{const x=M.get(r*32+c);if(!x||!x.a)return x?x.v:null;if(circ.has(x))return E('#CIRC!');if(x.v==null)x.v=ev(x.a)??0;return x.v};
 const V=n=>n[0]==2?n:n[0]==1?[2,n[1],n[2],n[1],n[2]]:null;
 const L=q=>{const o=[];for(let r=q[2];r<=q[4];r++)for(let c=q[1];c<=q[3];c++)o.push(g(c,r));return o};
 const W=v=>e(v)?v:Math.trunc(v);
 const A=(a,l,h)=>a.length>=l&&a.length<=h;
 const T=(v,l,t)=>{let f=-1;for(const[k,x]of l.entries()){if(x==null||e(x)||K(x)!=K(v))continue;const o=C(x,v);if(!t){if(!o)return k}else if(t==1?o<=0:o>=0)f=k;else break}return f};
 function H(a,l){if(!A(a,1,2))return E('#VALUE!');const t=S(ev(a[0]));if(e(t))return t;const n=a.length==2?W(N(ev(a[1]))):1;if(e(n))return n;if(n<0)return E('#VALUE!');return l?t.slice(0,n):n==0?'':t.slice(-n)}
-function P(a,k){if(!A(a,1,1))return E('#VALUE!');let n=N(ev(a[0]));if(e(n))return n;n=Math.floor(n);if(n<61||n>2958465)return E('#NUM!');const t=new Date((n-25569)*864e5);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()][k]}const G=(a,f)=>{const x=[];for(const n of a){const q=V(n);for(const v of q?L(q):[N(ev(n))]){if(e(v))return v;if(typeof v=='number')x.push(v)}}return f(x)};
+function P(a,k){if(!A(a,1,1))return E('#VALUE!');let n=N(ev(a[0]));if(e(n))return n;n=W(n);if(n<61||n>2958465)return E('#NUM!');const t=new Date((n-25569)*864e5);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()][k]}const G=(a,f)=>{const x=[];for(const n of a){const q=V(n);for(const v of q?L(q):[N(ev(n))]){if(e(v))return v;if(typeof v=='number')x.push(v)}}return f(x)};
 const F={
 SUM:a=>G(a,x=>Q(x.reduce((s,v)=>s+v,0))),
 AVERAGE:a=>G(a,x=>x.length?Q(x.reduce((s,v)=>s+v,0)/x.length):E('#DIV/0!')),
